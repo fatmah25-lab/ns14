@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>واحة نَسمة — الضيافة الذكية</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#f0f8ff; text-align:center; }
+  h1 { color:#006400; }
+  .sensor { font-size: 1.5em; margin: 10px; }
+  button { font-size: 1em; padding:10px 20px; margin:5px; cursor:pointer; }
+</style>
+</head>
+<body>
+<h1>واحة نَسمة — الضيافة الذكية</h1>
+
+<div class="sensor">درجة الحرارة: <span id="temp">--</span> °C</div>
+<div class="sensor">الرطوبة: <span id="hum">--</span> %</div>
+<div class="sensor">جودة الهواء: <span id="air">--</span></div>
+
+<h2>تحكم بالروائح</h2>
+<button onclick="toggleRelay('coffee')">قهوة</button>
+<button onclick="toggleRelay('oud')">عود</button>
+<button onclick="toggleRelay('musk')">مسك</button>
+
+<script>
+const espIP = "10.247.248.176"; // ضع IP الخاص بـ ESP32
+
+function updateSensors() {
+  fetch(`http://${espIP}/sensors`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('temp').textContent = data.temp;
+      document.getElementById('hum').textContent = data.hum;
+      document.getElementById('air').textContent = data.air;
+    })
+    .catch(err => console.error('ESP32 Offline', err));
+}
+
+// التحكم بالروائح
+function toggleRelay(name){
+  fetch(`http://${espIP}/${name}?state=1`).then(()=>{setTimeout(()=>{fetch(`http://${espIP}/${name}?state=0`);},1000);});
+}
+
+// تحديث كل ثانية
+setInterval(updateSensors, 1000);
+updateSensors();
+</script>
+</body>
+</html>
